@@ -1,0 +1,60 @@
+DECLARE
+    v_rollno      Borrower.Rollin%TYPE;
+    v_bookname    Borrower.NameofBook%TYPE;
+    v_dateofissue Borrower.DateofIssue%TYPE;
+    v_days        NUMBER;
+    v_fineamt     NUMBER := 0;
+    v_status      Borrower.Status%TYPE;
+    
+BEGIN
+    -- Accept Roll Number and Book Name from the user
+    v_rollno := &RollNo;
+    v_bookname := '&BookName';
+    
+    -- Retrieve date of issue and status from Borrower table
+    SELECT DateofIssue, Status
+    INTO v_dateofissue, v_status
+    FROM Borrower
+    WHERE Rollin = v_rollno AND NameofBook = v_bookname;
+    
+    -- Check if book is already returned
+    IF v_status = 'R' THEN
+        DBMS_OUTPUT.PUT_LINE('Book already returned.');
+    ELSE
+        -- Calculate number of days since issue
+        v_days := TRUNC(SYSDATE - v_dateofissue);
+        DBMS_OUTPUT.PUT_LINE('Number of days since issue: ' || v_days);
+        
+        -- Determine fine based on days
+        IF v_days > 30 THEN
+            v_fineamt := v_days * 50;
+        ELSIF v_days BETWEEN 15 AND 30 THEN
+            v_fineamt := v_days * 5;
+        ELSE
+            v_fineamt := 0;
+        END IF;
+        
+        -- Update book status to Returned
+        UPDATE Borrower
+        SET Status = 'R'
+        WHERE Rollin = v_rollno AND NameofBook = v_bookname;
+        
+        -- If fine applicable, insert record into Fine table
+        IF v_fineamt > 0 THEN
+            INSERT INTO Fine (Roll_no, Date, Amt)
+            VALUES (v_rollno, SYSDATE, v_fineamt);
+            
+            DBMS_OUTPUT.PUT_LINE('Fine recorded: Rs. ' || v_fineamt);
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('No fine applicable.');
+        END IF;
+        
+        DBMS_OUTPUT.PUT_LINE('Book returned successfully.');
+    END IF;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No record found for entered Roll No and Book Name.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;

@@ -1,0 +1,15 @@
+CREATE OR REPLACE TRIGGER trg_Library_Audit
+AFTER UPDATE OR DELETE
+ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    (Book_ID, Book_Name, Author, Price, Operation, Audit_Date)
+    VALUES
+    (:OLD.Book_ID, :OLD.Book_Name, :OLD.Author, :OLD.Price,
+     CASE
+         WHEN UPDATING THEN 'UPDATED'
+         WHEN DELETING THEN 'DELETED'
+     END,
+     SYSDATE);
+END;

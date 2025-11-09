@@ -1,0 +1,41 @@
+DECLARE
+    -- Parameterized cursor for new roll numbers
+    CURSOR c_merge(p_roll NUMBER) IS
+        SELECT ROLL_NO, Name
+        FROM N_ROLLCALL
+        WHERE ROLL_NO = p_roll;
+
+    v_roll   N_ROLLCALL.ROLL_NO%TYPE;
+    v_name   N_ROLLCALL.NAME%TYPE;
+    v_count  NUMBER;
+    
+BEGIN
+    -- Loop through each new record in N_RollCall
+    FOR rec IN (SELECT ROLL_NO FROM N_ROLLCALL) LOOP
+        OPEN c_merge(rec.ROLL_NO);
+        FETCH c_merge INTO v_roll, v_name;
+
+        -- Check if the record already exists in O_RollCall
+        SELECT COUNT(*) INTO v_count
+        FROM O_ROLLCALL
+        WHERE ROLL_NO = v_roll;
+
+        IF v_count = 0 THEN
+            INSERT INTO O_ROLLCALL VALUES (v_roll, v_name);
+            DBMS_OUTPUT.PUT_LINE('Inserted: ' || v_name);
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Skipped (Duplicate): ' || v_name);
+        END IF;
+
+        CLOSE c_merge;
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('Merging process completed successfully.');
+
+EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        DBMS_OUTPUT.PUT_LINE('Duplicate record found, skipping insertion.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/

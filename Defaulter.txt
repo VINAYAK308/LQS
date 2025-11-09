@@ -1,0 +1,35 @@
+-- Unnamed PL/SQL Block
+-- Use of Control Structure and Exception Handling is mandatory
+
+DECLARE
+    v_roll   Stud.Roll%TYPE;
+    v_att    Stud.Att%TYPE;
+BEGIN
+    -- Accept roll number from the user
+    v_roll := &Roll;
+
+    -- Fetch attendance of that student
+    SELECT Att 
+    INTO v_att
+    FROM Stud
+    WHERE Roll = v_roll;
+
+    -- Check attendance and update status accordingly
+    IF v_att < 75 THEN
+        UPDATE Stud
+        SET Status = 'D'
+        WHERE Roll = v_roll;
+        DBMS_OUTPUT.PUT_LINE('Term not granted. Attendance: ' || v_att || '%. Status set to D.');
+    ELSE
+        UPDATE Stud
+        SET Status = 'ND'
+        WHERE Roll = v_roll;
+        DBMS_OUTPUT.PUT_LINE('Term granted. Attendance: ' || v_att || '%. Status set to ND.');
+    END IF;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No student found with Roll No: ' || v_roll);
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;

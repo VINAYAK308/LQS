@@ -1,0 +1,23 @@
+CREATE OR REPLACE PROCEDURE proc_Grade AS
+BEGIN
+    FOR rec IN (SELECT Roll, Name, Total_Marks FROM Stud_Marks) LOOP
+        IF rec.Total_Marks BETWEEN 990 AND 1500 THEN
+            INSERT INTO Result VALUES (rec.Roll, rec.Name, 'Distinction');
+
+        ELSIF rec.Total_Marks BETWEEN 900 AND 989 THEN
+            INSERT INTO Result VALUES (rec.Roll, rec.Name, 'First Class');
+
+        ELSIF rec.Total_Marks BETWEEN 825 AND 899 THEN
+            INSERT INTO Result VALUES (rec.Roll, rec.Name, 'Higher Second Class');
+
+        ELSE
+            INSERT INTO Result VALUES (rec.Roll, rec.Name, 'Fail');
+        END IF;
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Grades assigned successfully!');
+END;
+
+
+BEGIN
+    proc_Grade;
+END;
